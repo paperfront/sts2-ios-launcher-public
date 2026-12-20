@@ -46,7 +46,7 @@ public sealed class UntestedBuildTests : IDisposable
         string output = Path.Combine(_work, "tolerant");
         Directory.CreateDirectory(output);
         var built = GameAssemblyBuilder.Build(InstalledGame.Data!, [], output, tolerant: true);
-        Assert.Equal(InstalledGame.UnmoddedSha256, InstalledGame.Sha(Path.Combine(output, GameProfile.GameAssembly)));
+        Assert.Equal(PlayedSha256, InstalledGame.Sha(Path.Combine(output, GameProfile.GameAssembly)));
         Assert.All(built.Patches, patch => Assert.True(patch.Applied, patch.Name));
         Assert.All(built.Patches, patch => Assert.Null(patch.Note));
         Assert.Equal(GameAssemblyBuilder.PatchList().Select(step => step.Name), built.Patches.Select(patch => patch.Name));
@@ -63,7 +63,7 @@ public sealed class UntestedBuildTests : IDisposable
         Assert.Equal("No mouse cursor", skipped.Name);
         Assert.False(skipped.Required);
         Assert.Contains("UpdateCursor is not in this game version", skipped.Note);
-        Assert.NotEqual(InstalledGame.UnmoddedSha256, result.OutputSha256);
+        Assert.NotEqual(PlayedSha256, result.OutputSha256);
 
         var again = InstalledGame.WithoutBuiltIns(game).Run();
         Assert.Equal(PreparationStatus.Cached, again.Status);
@@ -101,8 +101,8 @@ public sealed class UntestedBuildTests : IDisposable
         string game = GameFolder();
         var result = InstalledGame.WithoutBuiltIns(game).Run();
         Assert.True(result.Tested);
-        Assert.Equal(InstalledGame.ModsOnSha256, result.OutputSha256);
-        Assert.Equal(InstalledGame.UnmoddedSha256, InstalledGame.Sha(Path.Combine(game, "sts2.unmodded.dll")));
+        Assert.Equal(InstalledGameTests.ModsOnSha256, result.OutputSha256);
+        Assert.Equal(PlayedSha256, InstalledGame.Sha(Path.Combine(game, "sts2.unmodded.dll")));
     }
 
     [InstalledGameFact]
