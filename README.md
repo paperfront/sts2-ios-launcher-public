@@ -11,9 +11,11 @@ an unofficial fan project, not made or endorsed by Mega Crit or Valve.
 
 - **Your password goes only to Steam.** You sign in on Steam's own servers, as the Steam app does. The app
   never stores your password, only the sign-in Steam gives back, encrypted on your iPhone.
-- **There is no server of ours.** The app talks only to Steam and Mega Crit, plus a multiplayer relay if your
-  build has one, and a friend’s private LAN/Tailscale address when you explicitly join a LAN game.
-  There are no analytics, ads or tracking, and the game’s own crash reporting and stats uploads are taken out.
+- **There is no server of ours.** Without code mods, the app talks only to Steam and Mega Crit, plus a
+  multiplayer relay if you approve it for an imported mod (imported code mods run in the app process; see
+  [Mods and multiplayer](#mods-and-multiplayer) and [NETWORK.md](NETWORK.md)), and a friend’s private
+  LAN/Tailscale address when you explicitly host or join a LAN game. There are no analytics, ads or
+  tracking, and the game's own crash reporting and stats uploads are taken out.
 - **Nothing happens behind your back.** The game downloads, updates and syncs saves with Steam Cloud only when
   you press the button for it.
 - **You can read every line.** The app is built from this code, on your Mac or by this repository's
@@ -65,7 +67,8 @@ To build it yourself (with no Mac, see [Install without a Mac](#install-without-
 - Xcode 27.2 (other versions are refused), opened once, with your Apple ID added in **Settings > Apple
   Accounts**. A free Apple ID works.
 - An iPhone and its cable, with about 5.5 GB free during setup and 2.5 GB after. Tested on an iPhone 11 Pro;
-  the build allows iOS 15 or later, but other models are untested.
+  the build allows iOS 15 or later, but other models are untested. An iPad works too, so far checked only on
+  the simulator (see [iPad and LiveContainer](#ipad-and-livecontainer)).
 - A Steam account that owns Slay the Spire 2. The game does not need to be on the Mac.
 
 ## Install
@@ -73,8 +76,8 @@ To build it yourself (with no Mac, see [Install without a Mac](#install-without-
 1. Fork this repository on GitHub and clone your fork:
 
    ```sh
-   git clone https://github.com/<you>/sts2-ios-launcher.git
-   cd sts2-ios-launcher
+   git clone https://github.com/<you>/sts2-ios-launcher-public.git
+   cd sts2-ios-launcher-public
    ```
 
 2. Connect the iPhone by cable, unlock it and tap **Trust** if it asks. Turn on **Settings > Privacy &
@@ -153,14 +156,60 @@ fork's owner and name.
 
 Open **STS2 Mobile**. It walks you through signing in to Steam (password and Steam Guard code, or a QR code
 scanned with the Steam app), checks that you own the game, downloads it (about 1.2 GB), prepares it (about 2
-minutes) and warms up its effects (about 6 minutes, once). Keep the app open meanwhile; if it is interrupted
-it carries on where it stopped. When it asks, close the app and open it again.
+minutes) and warms up its effects (about 6 minutes). Keep the app open during setup. If setup is interrupted, open the app
+again to continue. When it asks, close the app and reopen it. If the saved effects are missing or incomplete,
+the app warms them up again without another download.
 
 After that it opens on **Play**, which starts the game without connecting to Steam, so you can play offline:
-your ownership was already checked when you signed in and downloaded. Below it, **Game version** updates,
-switches or deletes the game, **Cloud saves** gets your saves from Steam Cloud or sends them there, **Steam
-account** changes the account or signs out, and **Mods** manages mods. None of them touch your saves without
-asking.
+your ownership was already checked when you signed in and downloaded. Below it, **Settings** configures
+Appearance (`System`, `Light` or `Dark`), launch orientation (`Start in Landscape` or `Start in Portrait`),
+landscape screen fit (`Safe area` or `Full screen`), In-game haptics, Battery saver, Render resolution, Lower FPS when idle, and
+Cool down when hot; **Game version** updates, switches or deletes the game; **Cloud saves** gets your saves
+from Steam Cloud, sends them there, or opens **Save backups**; **Steam account** changes the account or signs
+out; **Mods** manages mods; **Tools** shows a storage breakdown (game files, mods, save backups, and shader
+cache), offers **Clear shader cache** (effects are prepared again at the next start, with no new download),
+**Save backups** (manual backups, validated `.zip` save export/import via Files and the Share Sheet, and
+automatic backups made before Cloud Get, Cloud Send, branch switches, Unlock all, restores, and imports),
+**Share game log**, and **Unlock all** (the game's own `unlock all` command, applied when the game starts
+next, after a backup of your saves); and **About** shows the app's version, what it sends where, and the
+components it holds. None of them touch your saves without asking. After Unlock all, do not press Send under
+Cloud saves if you want to keep the progress you have on a computer.
+
+## Touch controls
+
+The game starts in landscape, or upright when **Start in Portrait** is picked in launcher **Settings**. In either orientation, drag a hand card to play it in one motion, tap a card to
+raise it upright in place in the hand with its keyword tips (tap empty space or tap it again to lower it,
+or tap another card to switch), or long press to open full inspection with View Upgrades. In landscape the card
+follows your finger until the targeting arrow appears. Touch controls give haptic feedback, which can be turned
+off under **Settings > Graphics** or launcher **Settings**. Tap a pile to see its cards and use Back
+to return to the fight. On the loot screen, tap an owned potion to read its effect. Tap outside the potion menu to dismiss it.
+In portrait, tap **Add a card to your deck** once to open the offer.
+When choosing cards from a grid, drag from a card to scroll or hold a card to inspect it. Back keeps your
+marked copies. In grids where you can mark several cards up to a fixed maximum, the prompt shows how many
+you have marked. Hold a card reward to inspect it and any cards it creates before deciding. **Skip** returns
+to the loot list. **Skip Rewards** leaves that list. For a card or relic choice, tap an item to select it.
+**Choose** takes the selection. When both actions are available, **Skip** is on the left and **Choose** is
+on the right. In the shop, tap a card to read its name and rules beside **Buy**. Tap another offer
+to compare. To purchase the selected item at the displayed price, tap **Buy** or tap the item again.
+In landscape, the combat hand sits low as in Slay the Spire 1 on iOS. Each card shows its cost, title, and art above
+the Home indicator, and a tap raises it whole to read its text. Deck and pile grids show five larger cards per row.
+The Ascension badge sits beside the character portrait. The Top Bar, Potions, Relics, Energy, End Turn, and the
+Draw and Discard piles are sized for a phone, and hover tips keep clear of enemy intents. The Map Legend is a drawer
+that folds away, and map nodes have larger touch areas that do not overlap. The map shows as many floors as on a
+computer. Rewards, the Shop, deck and pile grids, Events, the Rest Site, Pause, Settings, Character Select, the Main
+Menu, Game Over, and tutorial tips are larger.
+
+Landscape uses **Safe area** screen fit by default, adding black side bars beside the notch or Dynamic Island so nothing at the
+edges is clipped; you can switch live between **Safe area** and **Full screen** (edge-to-edge) in the game's
+**Settings > Graphics** or in launcher **Settings**. To play with the iPhone upright, open the game's
+**Settings > Graphics** and turn on **Portrait Mode** (or pick **Start in Portrait** in launcher **Settings**);
+the game turns at once, also in the middle of a run, and turning it off goes back to landscape. **Set Portrait
+as Default**, shown while Portrait Mode is on, starts the game upright the next time.
+
+In portrait, open the deck from the top bar to browse three cards per row. Swipe to scroll and tap a card
+to read its details. You can change the sort order and toggle **View Upgrades** while scrolled down.
+To aim an attack, drag toward an enemy. The card lifts a little above its spot in your hand and stays there
+while the arrow follows your finger. Release on the enemy to play it, or drag back to cancel.
 
 The game fills the display. The game owns the top bar and navigation controls. Build 11’s generic
 safe-area anchor adjustment was removed after it displaced the top bar on a physical phone; targeted
@@ -195,26 +244,48 @@ reinstalls over the old app, so the game, your saves and your sign-in stay. **Do
 iPhone**: that deletes the game and the saves on it. Saves on the iPhone reach Steam Cloud only when you press
 **Send** under Cloud saves.
 
+## iPad and LiveContainer
+
+The same build installs on an iPad. It has been checked on iPad simulators (iPad Pro 13-inch), not on a real
+iPad, so treat iPad support as untested on hardware:
+
+- The launcher is upright and the game turns to landscape, as on an iPhone, and Portrait Mode works. The game
+  fills the iPad's squarer screen; some menus leave empty space below them.
+- The app takes the whole screen: no Split View, Slide Over or Stage Manager windows.
+- On an iPad, Render Resolution 83% and 67% both draw at half the screen's resolution, since the engine needs
+  a whole-number scale; 100% draws at full resolution.
+
+The app also runs inside [LiveContainer](https://github.com/LiveContainer/LiveContainer), checked with
+LiveContainer built from source on an iPad simulator. Inside LiveContainer, iPadOS
+can resize the app, so the app cannot turn the screen itself: hold the iPad sideways before starting the game,
+or it shows letterboxed in an upright window. The game, your saves and your sign-in there are kept in
+LiveContainer's own folder for the app, apart from an installed copy.
+
 ## Mods and multiplayer
 
-- **Mods > Import from Files** takes a mod's zip: a resource pack, a code mod, or both. Resource packs that
-  contain scripts are refused. A code mod runs with the same access as the app, including your Steam sign-in,
-  just as code mods do on a PC, so the app warns you and asks first. Only add mods you trust.
-- **Online co-op** works through QuickMatch, a matchmaking mod built into the app when its release is
-  available, with voice chat when the build has a relay (see [Multiplayer](#multiplayer) below). Until
-  QuickMatch's release is pinned in `tools/dependencies.json`, a fork builds without it, and so without
-  QuickMatch matchmaking; everything else, including the mod-free LAN join path, works independently.
-  The game’s own Steamworks online transport does not run on iOS.
+- **Mods > Browse Steam Workshop** searches the Slay the Spire 2 Workshop, lists your Steam subscriptions, or
+  opens a mod by its Workshop link or ID over your signed-in Steam connection (without changing your Steam
+  subscriptions). **Check Workshop updates** checks installed Workshop mods for updates. Every downloaded mod
+  goes through the same importer and questions as a zip from Files.
+- **Mods > Import from Files** takes a mod's zip: a resource pack, a code mod, or both, kept as its author
+  shipped it. A code mod (or a pack with scripts) runs with the same access as the app, just as code mods do
+  on a PC, and patches the game with Harmony while it runs, so the app says what its code reaches and asks
+  first. Only add mods you trust.
+- **Online co-op** requires an imported multiplayer mod. The launcher provides Steam lobbies, relay connections
+  and voice audio. For [Quick Match](https://github.com/MikeMikerson/sts-mods-quickmatch-workshop/releases),
+  download the iPhone ZIP, import it through **Mods > Import from Files**, turn on mods and **Steam multiplayer
+  this launch**, and start the game.
 - **LAN co-op** uses the game’s built-in ENet host/client with Mods off. An iPhone or a desktop can host;
   phones join by Wi-Fi or Tailscale IP. See [LAN multiplayer](#lan-multiplayer-with-friends-no-mods).
 
 ## Game versions
 
-The upstream app has been tested with v0.113.0 from Steam’s beta branch, and an iPhone still on v0.111.0 keeps
-playing it as tested. This fork’s LAN integration still needs device testing. A newer Beta is still offered, marked
-untested, and patched on the iPhone in a tolerant mode; if a change the game needs cannot be made to this
-build, the app tells you then. An untested Stable build is not offered until the app is tested with it. The
-app never updates the game by itself.
+The app supports the builds Steam's Stable and Beta serve now, and both are tested: v0.111.1 from Stable and
+v0.115.0 from the beta branch. A tested build's files are checked by hash and its patches are known to apply.
+The app holds one of them at a time; switching downloads the other. Any other build is still offered,
+marked untested: the app downloads its code first and checks that it can run it, then patches it on the iPhone
+in a tolerant mode. If the check fails, the game on your iPhone stays as it is. Older builds are not supported.
+The app never updates the game by itself.
 
 ## Troubleshooting
 
@@ -232,8 +303,8 @@ app never updates the game by itself.
 - **"This checkout is validated with Xcode 27.2"**: install that version, or point to it with
   `DEVELOPER_DIR=/path/to/Xcode.app/Contents/Developer ./setup.sh --install`.
 - **A tool download fails**: run the command again.
-- **Steam's Stable version is not offered**: choose the Beta if Steam has one, or wait for an update of this
-  app. Nothing is downloaded or deleted.
+- **A game version fails its compatibility check**: choose the other branch if Steam has one, or wait for an
+  update of this app. Only the version's code, about 10 MB, is downloaded to check it, and then deleted.
 - **Steam Guard**: use the code from the Steam app or Steam's email. The QR sign-in needs the Steam app on
   another device.
 
@@ -245,21 +316,25 @@ This section is for anyone who wants to check the claims above. Each point names
 
 - The app signs in with SteamKit2, an open-source Steam client library, directly to Steam's servers. Your
   password goes only there and is never written to disk. The QR sign-in sends no password at all.
-- The sign-in is kept on this iPhone: only your account name and the refresh token Steam issues (no
-  password, no Steam Guard data), and, once Steam has confirmed that the account owns the game, its Steam ID
-  and Steam name, in one file encrypted with **AES-256-GCM**
-  (`src/STS2Mobile.FullGame/KeychainSecureStorage.cs`). The key is random, 256 bits, and kept only in the
-  **iOS Keychain** (`src/STS2Mobile.Platform/AppleKeychain.cs`), readable only while the iPhone is unlocked
-  and only on this device (`kSecAttrAccessibleWhenUnlockedThisDeviceOnly`). It is never in iCloud or device
-  backups and does not move to another phone; without it the file is useless, and the app asks you to sign
-  in again.
+- The sign-in is kept on this iPhone in two files encrypted with **AES-256-GCM**, with no password and no
+  Steam Guard data (`src/STS2Mobile.Steam/Auth/SteamCredentialStore.cs`). The first holds your account name
+  and, once Steam has confirmed that the account owns the game, its Steam ID and Steam name. Its key is
+  random, 256 bits, and kept only in the **iOS Keychain** (`src/STS2Mobile.FullGame/KeychainSecureStorage.cs`,
+  `src/STS2Mobile.Platform/AppleKeychain.cs`), readable only while the iPhone is unlocked and only on this
+  device (`kSecAttrAccessibleWhenUnlockedThisDeviceOnly`), so the game can start with no prompt.
+- The second holds the refresh token Steam issues, under a new key for each token
+  (`src/STS2Mobile.FullGame/KeychainTokenVault.cs`). By default only Face ID, Touch ID or the passcode opens
+  that key, so the app asks before it uses Steam. **Face ID or passcode lock** on the account screen turns
+  that off; playing with code mods asks to turn it back on. On an iPhone with no passcode the key cannot be
+  locked. Neither key is in iCloud or device backups or moves to another phone; without them the files are
+  useless, and the app asks you to sign in again.
 - Steam checks that the account owns the game when you sign in and before every download, update or switch
   of version (`src/STS2Mobile.Steam/Auth/OwnershipVerifier.cs`). Play does not ask again: the game could only
   be downloaded after that check, so Play and the game's own start check use the stored sign-in, its Steam ID
   and Steam name, and need no connection (`src/STS2Mobile.Launcher/SteamLoginSession.cs`). A sign-in stored
   by an older version of the app has no Steam ID yet, so its next Play checks with Steam once. Signing out
   ends this, and so does a later check that finds the account no longer owns the game. Offline, Cloud saves
-  and Game version say that Steam could not be reached, and QuickMatch cannot find or host a match. The one
+  and Game version say that Steam could not be reached, and mods cannot find or host Steam lobbies. The one
   wait is the first Play on an iPhone with no saves yet, which still offers your Steam Cloud saves: offline,
   that gives up after about 15 seconds and the game starts.
 - **Steam account > Sign out** signs out of Steam on this iPhone: it deletes the stored sign-in and its key,
@@ -270,20 +345,25 @@ This section is for anyone who wants to check the claims above. Each point names
 
 ### What the app connects to
 
-Web and relay connections use policies that allow only HTTPS or WSS on port 443 to named hosts,
-and refuse IP addresses, redirects, proxies, cookies and overridden Host headers
+Without code mods, web and relay connections go through a policy in the code that allows only HTTPS or
+WSS on port 443 to named hosts, and refuses IP addresses, redirects, proxies, cookies and overridden Host headers
 (`src/STS2Mobile.Steam/Network`, `src/STS2Mobile.Platform/GameNetworkPolicy.cs`). The allowed destinations:
 
-- **Steam**: sign-in, the ownership check, the game download (from `steamcontent.com`), Steam Cloud and lobbies.
-- **Steam Cloud's storage** (on Amazon, Google and Microsoft clouds, at the address Steam gives for each file):
+- **Steam**: sign-in, the ownership check, the game download (from `steamcontent.com`), Steam Cloud, the Steam
+  Workshop and lobbies.
+- **Steam Cloud's storage** (on Amazon, Google, Microsoft and Alibaba clouds and Akamai, at the address Steam gives
+  for each file):
   only when you press Get or Send. The client that uploads to it can only write, never read or delete. A
   Send may still remove a cloud file the iPhone no longer has (such as a finished run's save), through Steam's
   own cloud API over the signed-in connection, never through the storage hosts.
 - **Mega Crit's and Steam's websites**, for the game's own web requests.
-- **A QuickMatch relay**, only if the build has one, only during a match (below).
+- **A mod relay**, after you approve the host named by the imported mod.
 - **Private LAN/Tailscale game peers**, when you choose Host/Load or enter an IP and tap Join LAN.
 
-Nothing else. [NETWORK.md](NETWORK.md) lists each rule and the allowed hosts.
+Without code mods, nothing else. When you run an imported code mod, the app applies a default .NET proxy and a
+.NET name-lookup and socket check while the game runs, but a code mod runs inside the app process and can bypass
+those .NET checks through Godot networking, native calls or reflection. [NETWORK.md](NETWORK.md) lists each rule,
+the allowed hosts and those limits.
 
 ### What was removed from the game
 
@@ -296,37 +376,53 @@ When the app prepares the game on your iPhone, it patches the game's code
 - Raw network sockets are refused. ENet hosting binds only the selected private/Tailscale interface;
   ENet joining permits private/Tailscale IP addresses only.
 
-The app's own log (`Documents/full-game-startup.log`) stays on the iPhone and is never sent anywhere.
+The app's own log (`Documents/full-game-startup.log`), the previous launch's log (`Documents/full-game-previous.log`),
+the last actual game launch's log (`Documents/full-game-last-game.log`), the logs of the last three launches whose picture
+stopped (`Documents/full-game-picture-stopped.log`, then `.1.log` and `.2.log`), and GPU/stall diagnostics (`Documents/watch.log`) stay on the iPhone and
+are never sent anywhere automatically. When you choose, you can share the last game launch's log (including `watch.log`
+when present) through the iOS share sheet from **Tools > Share game log** or **Mods > Share game log**; the shared log
+includes your Steam account number (no password or sign-in token).
 
 ### Multiplayer
 
-- QuickMatch finds and hosts matches through Steam lobbies, over your signed-in Steam connection.
-- **Relay.** The person who builds the app chooses whether to use one: `QUICKMATCH_RELAY=wss://<host>
-  ./setup.sh --install`, or a `.local/QuickMatchRelay.cfg` file with `relay = https://<host>`. Without one,
-  matches use Steam lobby chat (slower, no voice). With one, the app connects to that one host only during a
-  match, and sends QuickMatch's encrypted game messages to the other players. Your Steam sign-in never goes
-  there; the relay sees your IP address, Steam ID and the timing and size of messages.
-- **Microphone.** Used only for QuickMatch's voice chat. iOS asks the first time you turn your mic on in a
-  match, never at launch. It records only while the mic is on, and the voice goes encrypted to the players in
-  that match over the relay. A build without QuickMatch never asks for the microphone.
+- Mods can find, host and join lobbies and exchange lobby chat through your signed-in Steam account.
+- Before a mod connects to its configured relay, the launcher asks you to approve the mod and host. A change of host needs fresh approval. The relay sees your IP address and the data the mod sends.
+- A mod can request microphone access for voice chat. iOS manages the microphone permission for the app.
 
 ### Files and mods
 
 - **Import from Files** sees only the one zip you choose, as a copy. Paths that leave the mod's folder, links
   and oversized files are refused (`src/STS2Mobile.Platform/ModPackageImport.cs`).
-- Code mods are trusted code, as on a PC: they are checked for some dangerous calls, but that is not a
-  sandbox. The app warns before adding one.
+- **Save backups > Export saves / Import saves** exports your account's saves under `steam/<account>/` through
+  the iOS share sheet only when you press Export; Import sees only the chosen `.zip` copy, rejects links,
+  duplicate or escaping paths, and oversized archives (`src/STS2Mobile.Platform/SaveArchive.cs`), preserves your
+  device `settings.save`, and creates a safety backup before replacing saves.
+- Code mods are trusted code, as on a PC: the app reads what their assemblies reach (the network, native
+  code) and says so before adding one, names a pack that holds scripts without reading what they do, and
+  refuses nothing for it, which is not a sandbox. A code mod that has
+  run can change the app's copy of the game and keep running after it is turned off or deleted, so only
+  deleting the app removes it for certain (`NETWORK.md`).
 
 ### The build
 
-- Every toolchain and archive setup downloads is checked against a hash pinned in `tools/dependencies.json`
-  before use: SHA-512 for Godot, its export templates, .NET and the LibraryBuilder pack, SHA-256 for the rest.
-  `setup.sh` pins uv, which installs Python, by SHA-256.
+- Every toolchain and archive setup downloads itself is checked against a hash pinned in
+  `tools/dependencies.json` before use: SHA-512 for Godot, its export templates, .NET and the LibraryBuilder
+  pack, SHA-256 for the rest. `setup.sh` pins uv by SHA-256; uv installs Python 3.13.9, checked by uv.
 - Python packages install only as the wheels whose SHA-256 `tools/requirements.txt` pins
-  (`--require-hashes`, no source builds). Every NuGet package, direct or transitive, is locked to its content
-  hash in the `packages*.lock.json` next to each project, and a restore that would differ stops the build.
-- The .NET iOS workload comes from Microsoft's signed NuGet feed through `dotnet workload install`, at the
-  workload set version pinned in `tools/dependencies.json`.
+  (`--require-hashes`, no source builds). Every NuGet package the projects reference, direct or transitive,
+  is locked to its content hash in the `packages*.lock.json` next to each project, and a restore that would
+  differ stops the build.
+- Pinned by version only, as NuGet delivers them: the .NET iOS workload, which `dotnet workload install`
+  installs at the workload set version in `tools/dependencies.json`, with the Mono runtime and AOT compiler
+  packs it brings, and the `Godot.NET.Sdk` MSBuild SDK. Of their files, only the Mono library and its hot
+  reload component are checked, against hashes in `tools/dependencies.json`; the rest, such as the AOT
+  compiler that makes the app's code, is not.
+- Also pinned by version only: the packages a project downloads without referencing them, which lock files do
+  not record. `Microsoft.NETCore.App.Ref` 9.0.20 and `Lib.Harmony.Ref` 2.4.2
+  (`src/STS2Mobile.GamePatcher/STS2Mobile.GamePatcher.csproj`) give the framework and Harmony metadata the app
+  embeds to prepare the game, and nothing checks their hashes. `Lib.Harmony` 2.4.2
+  (`tools/HarmonyEdit/HarmonyEdit.csproj`) is the Harmony the build edits into the app's copy; the edit checks its
+  `0Harmony.dll` against hashes in `tools/dependencies.json` first.
 - The repository and the built app hold no file from the game. The build ends by scanning the app for game
   files (`tools/scan_no_game_files.py`).
 
